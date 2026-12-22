@@ -1,0 +1,24 @@
+# Render.com blueprint (free web service). Render asks for the values marked sync: false
+# when you create the Blueprint. The tables are created/updated on every deploy (prisma db push).
+services:
+  - type: web
+    name: clickup-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npx prisma db push --skip-generate
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Supabase "Session pooler" connection string
+        sync: false
+      - key: CORS_ORIGIN # your web app URL, e.g. https://your-app.web.app
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true

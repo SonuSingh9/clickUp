@@ -1,0 +1,14 @@
+import 'package:flutter/foundation.dart';
+
+/// Backend base URL. Override at build time:
+///   flutter run --dart-define=API_URL=https://your-api.onrender.com
+class AppConfig {
+  static const _fromEnv = String.fromEnvironment('API_URL');
+
+  static String get apiUrl {
+    if (_fromEnv.isNotEmpty) return _fromEnv;
+    // The Android emulator reaches the host machine's localhost via 10.0.2.2.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:4000';
+    return 'http://localhost:4000';
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "clickup-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "postinstall": "prisma generate",
+    "smoke": "node scripts/smoke.js",
+    "seed": "node scripts/seed.js",
+    "dev:local": "pglite-server --db=./.pgdata --port=54329 --max-connections=10 --exit-after-run --run=\"npm run dev:local:api\"",
+    "dev:local:api": "DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54329/postgres?sslmode=disable&pgbouncer=true&connection_limit=1' sh -c 'prisma db push --skip-generate && node --watch src/index.js'",
+    "check": "node -e \"for (const f of process.argv.slice(1)) require('child_process').execFileSync(process.execPath, ['--check', f])\" src/*.js src/*/*.js scripts/*.js"
+  },
+  "dependencies": {
+    "@prisma/client": "~6.19.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "socket.io": "^4.8.1",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "prisma": "~6.19.0",
+    "socket.io-client": "^4.8.4"
+  },
+  "main": "src/index.js"
+}
