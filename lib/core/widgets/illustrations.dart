@@ -46,7 +46,7 @@ class _LogoPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawCircle(Offset(s * 0.76, s * 0.24), s * 0.06, Paint()..color = Colors.white.withValues(alpha: 0.85));
+    canvas.drawCircle(Offset(s * 0.80, s * 0.20), s * 0.055, Paint()..color = Colors.white.withValues(alpha: 0.85));
   }
 
   @override
