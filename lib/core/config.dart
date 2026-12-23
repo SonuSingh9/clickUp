@@ -10,7 +10,7 @@ class AppConfig {
 
   static String get apiUrl {
     if (_fromEnv.isNotEmpty) return _fromEnv;
-    // A release build (APK, web) must never fall back to a local address.
+    
     if (kReleaseMode) return productionUrl;
     // The Android emulator reaches the host machine's localhost via 10.0.2.2.
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:4000';
