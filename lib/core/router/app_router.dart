@@ -10,6 +10,7 @@ import '../../features/task_detail/presentation/task_detail_panel.dart';
 import '../../features/tasks/presentation/list_page.dart';
 import '../../features/workspace/presentation/home_shell.dart';
 import '../../features/workspace/presentation/workspace_home_page.dart';
+import '../widgets/splash.dart';
 
 /// Routes:
 ///   /login, /signup
@@ -30,7 +31,7 @@ GoRouter createRouter(AuthBloc auth) {
       };
     },
     routes: [
-      GoRoute(path: '/splash', builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator()))),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/signup', builder: (_, _) => const SignupPage()),
       ShellRoute(

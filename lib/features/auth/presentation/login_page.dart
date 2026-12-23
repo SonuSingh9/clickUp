@@ -33,8 +33,8 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Welcome back',
-      subtitle: 'Log in to your workspace',
+      title: 'Welcome back 👋',
+      subtitle: 'Log in to pick up where your team left off.',
       children: [
         Form(
           key: _form,
@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                decoration: const InputDecoration(labelText: 'Work email', prefixIcon: Icon(Icons.alternate_email_rounded)),
                 validator: validateEmail,
                 textInputAction: TextInputAction.next,
               ),
@@ -57,9 +57,13 @@ class _LoginPageState extends State<LoginPage> {
                 autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(
                   labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    tooltip: _obscure ? 'Show password' : 'Hide password',
+                    icon: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, key: ValueKey(_obscure)),
+                    ),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
@@ -69,10 +73,9 @@ class _LoginPageState extends State<LoginPage> {
             ]),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 26),
         SubmitButton(label: 'Log in', onPressed: _submit),
-        const SizedBox(height: 12),
-        TextButton(onPressed: () => context.go('/signup'), child: const Text("Don't have an account? Sign up")),
+        AuthSwitchLink(prompt: 'New here?', action: 'Create an account', onTap: () => context.go('/signup')),
       ],
     );
   }

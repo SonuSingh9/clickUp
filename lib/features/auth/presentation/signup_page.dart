@@ -17,6 +17,13 @@ class _SignupPageState extends State<SignupPage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _password.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -35,7 +42,7 @@ class _SignupPageState extends State<SignupPage> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Create your account',
-      subtitle: 'Plan, track and ship work with your team',
+      subtitle: 'Free forever for small teams. Set up takes a minute.',
       children: [
         Form(
           key: _form,
@@ -44,7 +51,8 @@ class _SignupPageState extends State<SignupPage> {
               TextFormField(
                 controller: _name,
                 autofillHints: const [AutofillHints.name],
-                decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline)),
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline_rounded)),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
                 textInputAction: TextInputAction.next,
               ),
@@ -53,26 +61,34 @@ class _SignupPageState extends State<SignupPage> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                decoration: const InputDecoration(labelText: 'Work email', prefixIcon: Icon(Icons.alternate_email_rounded)),
                 validator: validateEmail,
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _password,
-                obscureText: true,
+                obscureText: _obscure,
                 autofillHints: const [AutofillHints.newPassword],
-                decoration: const InputDecoration(labelText: 'Password', helperText: 'At least 8 characters', prefixIcon: Icon(Icons.lock_outline)),
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  suffixIcon: IconButton(
+                    tooltip: _obscure ? 'Show password' : 'Hide password',
+                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
                 validator: (v) => (v == null || v.length < 8) ? 'Use at least 8 characters' : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
+              PasswordStrength(password: _password.text),
             ]),
           ),
         ),
-        const SizedBox(height: 22),
-        SubmitButton(label: 'Sign up', onPressed: _submit),
-        const SizedBox(height: 12),
-        TextButton(onPressed: () => context.go('/login'), child: const Text('Already have an account? Log in')),
+        const SizedBox(height: 26),
+        SubmitButton(label: 'Create account', onPressed: _submit),
+        AuthSwitchLink(prompt: 'Already have an account?', action: 'Log in', onTap: () => context.go('/login')),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'core/api/api_client.dart';
 import 'core/di.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/illustrations.dart' show kAppName;
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/realtime/realtime_repository.dart';
 import 'features/workspace/bloc/workspace_bloc.dart';
@@ -65,7 +66,7 @@ class _ClickUpAppState extends State<ClickUpApp> {
           }
         },
         child: MaterialApp.router(
-          title: 'ClickUp Clone',
+          title: kAppName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

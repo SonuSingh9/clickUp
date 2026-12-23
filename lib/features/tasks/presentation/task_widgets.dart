@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/common.dart';
 import '../../auth/data/user.dart';
 import '../../task_detail/presentation/task_detail_panel.dart';
@@ -19,7 +21,19 @@ void openTask(BuildContext context, Task task) {
   );
 }
 
-/// Inline status editor: tap the dot/chip, pick a new status.
+PopupMenuItem<TaskStatus> _statusItem(TaskStatus s, TaskStatus current) => PopupMenuItem(
+      value: s,
+      child: Builder(
+        builder: (context) => Row(children: [
+          StatusRing(s, size: 16),
+          const SizedBox(width: 12),
+          Expanded(child: Text(s.label, style: TextStyle(fontWeight: s == current ? FontWeight.w700 : FontWeight.w500))),
+          if (s == current) Icon(Icons.check_rounded, size: 18, color: context.colors.primary),
+        ]),
+      ),
+    );
+
+/// Inline status editor: tap the ring/chip, pick a new status.
 class StatusPicker extends StatelessWidget {
   const StatusPicker({super.key, required this.status, required this.onChanged, this.chip = false});
 
@@ -33,11 +47,15 @@ class StatusPicker extends StatelessWidget {
       tooltip: 'Change status',
       initialValue: status,
       onSelected: onChanged,
-      itemBuilder: (_) => [
-        for (final s in TaskStatus.values)
-          PopupMenuItem(value: s, child: Row(children: [StatusDot(s), const SizedBox(width: 10), Text(s.label)])),
-      ],
-      child: chip ? StatusChip(status) : Padding(padding: const EdgeInsets.all(6), child: StatusDot(status, size: 12)),
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [for (final s in TaskStatus.values) _statusItem(s, status)],
+      child: chip
+          ? Row(mainAxisSize: MainAxisSize.min, children: [
+              StatusChip(status),
+              const SizedBox(width: 2),
+              Icon(Icons.expand_more_rounded, size: 18, color: context.muted),
+            ])
+          : Padding(padding: const EdgeInsets.all(6), child: StatusRing(status)),
     );
   }
 }
@@ -53,12 +71,22 @@ class PriorityPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<int>(
       tooltip: 'Set priority',
+      position: PopupMenuPosition.under,
       onSelected: (i) => onChanged(i < 0 ? null : TaskPriority.values[i]),
       itemBuilder: (_) => [
         for (final p in TaskPriority.values)
-          PopupMenuItem(value: p.index, child: PriorityFlag(p, showLabel: true)),
+          PopupMenuItem(
+            value: p.index,
+            child: Row(children: [
+              Expanded(child: PriorityFlag(p, showLabel: true)),
+              if (p == priority) Icon(Icons.check_rounded, size: 18, color: context.colors.primary),
+            ]),
+          ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: -1, child: Row(children: [Icon(Icons.clear, size: 16), SizedBox(width: 4), Text('Clear')])),
+        PopupMenuItem(
+          value: -1,
+          child: Row(children: [Icon(Icons.block_rounded, size: 16, color: context.muted), const SizedBox(width: 8), const Text('No priority')]),
+        ),
       ],
       child: Padding(padding: const EdgeInsets.all(6), child: PriorityFlag(priority, showLabel: showLabel)),
     );
@@ -75,32 +103,47 @@ class AssigneePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final members = context.select((WorkspaceBloc b) => b.state.members);
-    final theme = Theme.of(context);
     final a = assignee;
     return PopupMenuButton<String>(
       tooltip: 'Assign',
+      position: PopupMenuPosition.under,
       onSelected: (id) => onChanged(id.isEmpty ? null : members.firstWhere((m) => m.id == id).user),
       itemBuilder: (_) => [
         for (final m in members)
           PopupMenuItem(
             value: m.id,
-            child: Row(children: [UserAvatar(m.user, size: 24), const SizedBox(width: 10), Text(m.user.name)]),
+            child: Row(children: [
+              UserAvatar(m.user, size: 26),
+              const SizedBox(width: 10),
+              Expanded(child: Text(m.user.name)),
+              if (m.id == a?.id) Icon(Icons.check_rounded, size: 18, color: context.colors.primary),
+            ]),
           ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: '', child: Text('Unassigned')),
+        PopupMenuItem(
+          value: '',
+          child: Row(children: [Icon(Icons.person_off_outlined, size: 18, color: context.muted), const SizedBox(width: 10), const Text('Unassigned')]),
+        ),
       ],
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (a != null)
-            UserAvatar(a, size: 24)
+            UserAvatar(a, size: 26)
           else
-            CircleAvatar(
-              radius: 12,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              child: Icon(Icons.person_add_alt_1_outlined, size: 14, color: theme.colorScheme.outline),
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: context.colors.outline, width: 1.4, strokeAlign: BorderSide.strokeAlignInside),
+              ),
+              child: Icon(Icons.person_add_alt_1_rounded, size: 13, color: context.muted),
             ),
-          if (showLabel) ...[const SizedBox(width: 8), Text(a?.name ?? 'Unassigned')],
+          if (showLabel) ...[
+            const SizedBox(width: 10),
+            Text(a?.name ?? 'Unassigned', style: TextStyle(color: a == null ? context.muted : null, fontWeight: FontWeight.w500)),
+          ],
         ]),
       ),
     );
@@ -114,8 +157,8 @@ class TaskCounters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
-    final style = TextStyle(fontSize: 12, color: color);
+    final color = context.muted;
+    final style = TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (task.subtaskCount > 0) ...[
         Icon(Icons.account_tree_outlined, size: 13, color: color),
@@ -124,7 +167,7 @@ class TaskCounters extends StatelessWidget {
         const SizedBox(width: 10),
       ],
       if (task.commentCount > 0) ...[
-        Icon(Icons.chat_bubble_outline, size: 13, color: color),
+        Icon(Icons.chat_bubble_outline_rounded, size: 13, color: color),
         const SizedBox(width: 3),
         Text('${task.commentCount}', style: style),
       ],
@@ -134,10 +177,11 @@ class TaskCounters extends StatelessWidget {
 
 /// "+ Add task" that turns into an inline text field; Enter creates, Esc/blur cancels.
 class QuickAddTask extends StatefulWidget {
-  const QuickAddTask({super.key, required this.onSubmit, this.dense = false});
+  const QuickAddTask({super.key, required this.onSubmit, this.dense = false, this.label = 'Add task'});
 
   final ValueChanged<String> onSubmit;
   final bool dense;
+  final String label;
 
   @override
   State<QuickAddTask> createState() => _QuickAddTaskState();
@@ -173,28 +217,49 @@ class _QuickAddTaskState extends State<QuickAddTask> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_editing) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: () {
-            setState(() => _editing = true);
-            _focus.requestFocus();
-          },
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add task'),
-        ),
-      );
-    }
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: widget.dense ? 0 : 12, vertical: 4),
-      child: TextField(
-        controller: _controller,
-        focusNode: _focus,
-        decoration: const InputDecoration(hintText: 'Task name, then Enter'),
-        onSubmitted: _submit,
-        textInputAction: TextInputAction.done,
+    return AnimatedSwitcher(
+      duration: AppMotion.fast,
+      transitionBuilder: (child, anim) => FadeTransition(
+        opacity: anim,
+        child: SizeTransition(sizeFactor: anim, axisAlignment: -1, child: child),
       ),
+      child: !_editing
+          ? Align(
+              key: const ValueKey('btn'),
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: context.muted),
+                onPressed: () {
+                  setState(() => _editing = true);
+                  _focus.requestFocus();
+                },
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(widget.label),
+              ),
+            )
+          : Padding(
+              key: const ValueKey('field'),
+              padding: EdgeInsets.symmetric(horizontal: widget.dense ? 0 : 8, vertical: 6),
+              child: CallbackShortcuts(
+                bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => _focus.unfocus()},
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: 'Task name, then press Enter',
+                    prefixIcon: const Icon(Icons.add_task_rounded, size: 19),
+                    suffixIcon: IconButton(
+                      tooltip: 'Add',
+                      icon: Icon(Icons.keyboard_return_rounded, size: 18, color: context.colors.primary),
+                      onPressed: () => _submit(_controller.text),
+                    ),
+                  ),
+                  onSubmitted: _submit,
+                  textInputAction: TextInputAction.done,
+                ),
+              ),
+            ),
     );
   }
 }

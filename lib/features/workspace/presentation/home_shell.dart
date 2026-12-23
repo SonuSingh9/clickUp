@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/common.dart';
 import '../bloc/workspace_bloc.dart';
 import 'sidebar.dart';
@@ -23,7 +25,7 @@ class ShellScope extends InheritedWidget {
 Widget? shellLeading(BuildContext context) {
   final scope = ShellScope.maybeOf(context);
   if (scope == null || scope.wide) return null;
-  return IconButton(icon: const Icon(Icons.menu), tooltip: 'Menu', onPressed: scope.openDrawer);
+  return IconButton(icon: const Icon(Icons.menu_rounded), tooltip: 'Menu', onPressed: scope.openDrawer);
 }
 
 /// Responsive frame: permanent sidebar on desktop/web, drawer on phones. Same widgets, different density.
@@ -44,34 +46,47 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     return BlocListener<WorkspaceBloc, WorkspaceState>(
       listener: (context, state) {
-        if (state.error != null) showSnack(context, state.error!);
+        if (state.error != null) showSnack(context, state.error!, icon: Icons.error_outline_rounded);
         if (state.lastCreatedListId != null) context.go('/list/${state.lastCreatedListId}');
       },
-      child: LayoutBuilder(builder: (context, constraints) {
-        final wide = constraints.maxWidth >= kWideLayoutBreakpoint;
-        final content = ShellScope(
-          wide: wide,
-          openDrawer: () => _scaffoldKey.currentState?.openDrawer(),
-          child: widget.child,
-        );
-        if (wide) {
-          return Scaffold(
-            body: Row(children: [
-              SizedBox(width: 280, child: Sidebar(currentPath: widget.currentPath)),
-              const VerticalDivider(width: 1),
-              Expanded(child: content),
-            ]),
-          );
-        }
-        return Scaffold(
-          key: _scaffoldKey,
-          drawer: Drawer(
-            width: 300,
-            child: Sidebar(currentPath: widget.currentPath, onNavigate: () => _scaffoldKey.currentState?.closeDrawer()),
-          ),
-          body: content,
-        );
-      }),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => openTaskSearch(context),
+          const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => openTaskSearch(context),
+        },
+        child: Focus(
+          autofocus: true,
+          child: LayoutBuilder(builder: (context, constraints) {
+            final wide = constraints.maxWidth >= kWideLayoutBreakpoint;
+            final content = ShellScope(
+              wide: wide,
+              openDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+              child: widget.child,
+            );
+            if (wide) {
+              return Scaffold(
+                body: Row(children: [
+                  Container(
+                    width: 272,
+                    decoration: BoxDecoration(border: Border(right: BorderSide(color: context.hairline))),
+                    child: Sidebar(currentPath: widget.currentPath),
+                  ),
+                  Expanded(child: content),
+                ]),
+              );
+            }
+            return Scaffold(
+              key: _scaffoldKey,
+              drawer: Drawer(
+                width: 300,
+                clipBehavior: Clip.antiAlias,
+                child: Sidebar(currentPath: widget.currentPath, onNavigate: () => _scaffoldKey.currentState?.closeDrawer()),
+              ),
+              body: content,
+            );
+          }),
+        ),
+      ),
     );
   }
 }
