@@ -5,6 +5,7 @@ services:
     name: clickup-api
     runtime: node
     plan: free
+    region: singapore # closest Render region to the Supabase database (ap-south-1, Mumbai)
     rootDir: backend
     buildCommand: npm ci && npx prisma db push --skip-generate
     startCommand: npm start
